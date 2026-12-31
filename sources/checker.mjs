@@ -767,7 +767,8 @@ function buildOutputs(results, liveResults = [], curated = null) {
   const lives = [];
   const curatedOk = curated && curated.text && curated.count >= CURATED_MIN_CHANNELS;
   // 当天频道不足（curated.text null）但仓库里还有旧 live_curated.m3u → 继续保留该条目，不断链
-  const curatedPrev = curated && !curated.text && fs.existsSync(path.join(OUTPUT_DIR, 'live_curated.m3u'));
+  // curated 可能为 null（所有直播上游同挂）→ 不能依赖 curated 对象判是否有旧文件
+  const curatedPrev = !curatedOk && fs.existsSync(path.join(OUTPUT_DIR, 'live_curated.m3u'));
   if (curatedOk || curatedPrev) {
     lives.push({ name: curatedOk ? `精选直播（${curated.count}台）` : '精选直播', type: 0, url: CURATED_LIVE_URL });
   }
