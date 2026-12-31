@@ -26,6 +26,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # 提升上游拉取的 API 限额
         run: node sources/checker.mjs --full --timeout 12000
 
+      - name: Prune history older than 30 days
+        run: find output/history -type f -name '*.json' -mtime +30 -delete
+
       - name: Commit outputs
         run: |
           git config user.name "github-actions[bot]"

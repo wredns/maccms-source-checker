@@ -24,6 +24,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +68,7 @@ async function fetchWithTimeout(url, { timeout = REQ_TIMEOUT, headers = {}, meth
       redirect: 'follow',
     });
     const text = await res.text();
-    return { ok: res.ok, status: res.status, text };
+    return { ok: res.ok, status: res.status, text, url: res.url || url };
   } finally {
     clearTimeout(timer);
   }
@@ -86,37 +87,52 @@ async function tryJson(url, opts) {
   }
 }
 
-// 规范化接口地址：去掉 /from/<线路>/ 段与末尾斜杠（LibreTV/TVBox 均以 ?ac= 拼接）
+// 规范化接口地址（不改真实路径，只去掉等价变形）：去 /from/<线路> 段、去 /at/json|m3u8 尾巴、折叠重复斜杠、去尾斜杠
+// 注意：/api.php/provide/vod 与 /provide/vod 的等价只在 canonicalKey（去重/key）里做，不能改 API 本身的地址
 function normalizeApi(url) {
-  let u = url.trim();
+  let u = String(url).trim();
   u = u.replace(/\/from\/[^/?#]+\/?/g, '/');
+  u = u.replace(/\/at\/(?:json|m3u8)(?=[?#]|$)/i, '');
+  u = u.replace(/([^:])\/{2,}/g, '$1/'); // 折叠路径中的重复斜杠（保留 scheme 的 ://）
   u = u.replace(/\/+$/, '');
   return u;
 }
 
-function dedupeKey(url) {
+// 用于去重/key 的规范标识：小写 host(去 www) + 规范化 path（忽略协议差异）
+function canonicalKey(url) {
   try {
-    const parsed = new URL(url);
-    return parsed.host.replace(/^www\./, '') + parsed.pathname.replace(/\/+$/, '').toLowerCase();
+    const p = new URL(url);
+    const host = p.hostname.toLowerCase().replace(/^www\./, '');
+    let pathname = p.pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '').toLowerCase();
+    pathname = pathname.replace(/\/api\.php\/provide\/vod$/, '/provide/vod');
+    return host + pathname;
   } catch {
-    return url.toLowerCase();
+    return String(url).toLowerCase();
   }
 }
 
-function makeKey(url, used) {
-  let base = 'src';
+function dedupeKey(url) {
+  return canonicalKey(url);
+}
+
+// 稳定 key：<域名slug>_<sha256(canonicalKey) 前 6 位>
+// 顺序无关、跨天恒定；且是合法 JS 标识符（customer_site.js 直接用于对象字面量）
+function stableKey(url) {
+  const hash = crypto.createHash('sha256').update(canonicalKey(url)).digest('hex').slice(0, 6);
+  let slug = 'src';
   try {
-    const host = new URL(url).hostname.replace(/^www\./, '');
-    const seg = host.split('.').filter(p => /[a-z0-9]/i.test(p)).slice(-2, -1)[0] || host.split('.')[0];
-    base = seg.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 12) || 'src';
-  } catch { /* keep base */ }
-  // key 必须是合法 JS 标识符（customer_site.js 直接用于对象字面量）：不能以数字开头
-  if (/^[0-9]/.test(base)) base = 's' + base;
-  let key = base;
-  let i = 2;
-  while (used.has(key)) key = `${base}${i++}`;
-  used.add(key);
-  return key;
+    const host = new URL(url).hostname.toLowerCase().replace(/^(www|api|cj|caiji)\./, '');
+    slug = host.split('.')[0].replace(/[^a-z0-9]/g, '').slice(0, 10) || 'src';
+  } catch { /* keep src */ }
+  if (/^[0-9]/.test(slug)) slug = 's' + slug;
+  return `${slug}_${hash}`;
+}
+
+// 站名清洗：去掉前缀 emoji/符号（🥬、🍀┃ 等），提升遥控器选源观感
+function cleanName(name) {
+  const s = String(name || '').trim();
+  const cleaned = s.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  return cleaned || s || '未命名源';
 }
 
 // ---------- 上游拉取 ----------
@@ -276,11 +292,26 @@ async function validateSource(src) {
     if (m3u8Match) {
       const probe = await probeM3u8(m3u8Match[0]);
       result.playCheck = probe;
+      // 跨域名镜像指纹：只取 m3u8 的目录路径（不含域名/文件名），用于探测后镜像去重
+      result.sampleFp = m3u8Fp(m3u8Match[0]);
     } else {
       result.playCheck = 'no-m3u8(mp4)';
     }
   }
   return result;
+}
+
+// m3u8 路径指纹（与 worker 的 fingerprint() 同逻辑）：去文件名段、小写、长度 ≥8 才有效
+function m3u8Fp(url) {
+  try {
+    const u = new URL(url);
+    let segs = u.pathname.split('/').filter(Boolean);
+    if (segs.length && /\.[a-z0-9]{2,5}$/i.test(segs[segs.length - 1])) segs = segs.slice(0, -1);
+    const fp = segs.join('/').toLowerCase();
+    return fp.length >= 8 ? fp : '';
+  } catch {
+    return '';
+  }
 }
 
 // 抽查一条 m3u8 可播性，返回 'ok' / 'stream_blocked' / 'fail(<原因>)'
@@ -294,19 +325,21 @@ async function probeM3u8(url) {
   }
   if (!list.ok || !list.text.includes('#EXTM3U')) return `fail(HTTP ${list.status})`;
 
-  let playlistUrl = url;
+  // 相对路径基准用「跟随重定向后的最终 URL」
+  let playlistUrl = list.url || url;
   let playlistText = list.text;
   if (playlistText.includes('#EXT-X-STREAM-INF')) {
     const variant = playlistText.split(/\r?\n/).map(l => l.trim())
       .find(l => l && !l.startsWith('#'));
     if (!variant) return 'fail(master无变体)';
-    playlistUrl = new URL(variant, url).href;
+    playlistUrl = new URL(variant, playlistUrl).href;
     try {
       list = await fetchWithTimeout(playlistUrl, { timeout: REQ_TIMEOUT });
     } catch (e) {
       return `fail(variant ${e.name === 'AbortError' ? '超时' : '异常'})`;
     }
     if (!list.ok || !list.text.includes('#EXTM3U')) return `fail(variant HTTP ${list.status})`;
+    playlistUrl = list.url || playlistUrl;
     playlistText = list.text;
   }
 
@@ -323,7 +356,21 @@ async function probeM3u8(url) {
       headers: { 'User-Agent': 'okhttp/4.9.3', Range: 'bytes=0-16383' },
       redirect: 'follow',
     });
-    const buf = Buffer.from(await res.arrayBuffer());
+    // 流式读首块（≤16KB）即 cancel，防 CDN 忽略 Range 时白下 10MB .ts
+    let buf = Buffer.alloc(0);
+    try {
+      const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+      if (reader) {
+        while (buf.length < 16384) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) buf = Buffer.concat([buf, Buffer.from(value)]);
+        }
+        try { await reader.cancel(); } catch {}
+      } else {
+        buf = Buffer.from(await res.arrayBuffer());
+      }
+    } catch { /* 读流中断按已有字节判定 */ }
     clearTimeout(timer);
     const looksHtml = buf.slice(0, 512).toString('utf8').trimStart().startsWith('<');
     if (res.status >= 400 || looksHtml || buf.length < 1024) return 'stream_blocked';
@@ -474,39 +521,275 @@ async function verifyLive(up) {
       status: 'ok',
       ms: Date.now() - started,
       comment: up.comment || '',
+      channelList: list.channels,   // 供「精选直播」合成用（不写入 tvbox.json）
+      prio: Number(up.prio) || 99,  // 精选时的源优先级（小=优先）
+      curateOnly: !!up.curateOnly,  // 仅作精选原料，不直接进 tvbox.json 的 lives
     };
   } catch (e) {
     return { name: up.name, rawUrl: up.url, status: 'unreachable', fail: String(e.message || e).slice(0, 60) };
   }
 }
 
+// ---------- 点播源排序 / 镜像去重 ----------
+// 播放抽查分层：0 可播 → 1 stream_blocked / mp4 → 2 其他 fail（403/超时/网络） → 3 404/410 死
+function playTier(r) {
+  const pc = String(r.playCheck || '');
+  if (pc === 'ok') return 0;
+  if (pc === 'stream_blocked' || pc === 'no-m3u8(mp4)') return 1;
+  if (/404|410/.test(pc)) return 3;
+  return 2;
+}
+
+function rankCompare(a, b) {
+  const ta = playTier(a), tb = playTier(b);
+  if (ta !== tb) return ta - tb;
+  const sa = (Number.isFinite(a.searchMs) ? a.searchMs : 99999) + (a.insecure ? 250 : 0);
+  const sb = (Number.isFinite(b.searchMs) ? b.searchMs : 99999) + (b.insecure ? 250 : 0);
+  return sa - sb;
+}
+
+// 跨域名同后端镜像：sampleFp 相同的 ok 站只保留排序最靠前的一个（sampleFp 为空不参与）
+function dedupeByFingerprint(list) {
+  const sorted = [...list].sort(rankCompare);
+  const seen = new Set();
+  const out = [];
+  for (const r of sorted) {
+    const fp = r.sampleFp || '';
+    if (fp) {
+      if (seen.has(fp)) continue;
+      seen.add(fp);
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+// 最终站点列表：镜像去重 → 排序 → 截断（≤30，tier3 且排 15 之后裁掉）→ 写 key/quickSearch
+function finalizeSites(results) {
+  const ok = results.filter(r => r.status === 'ok');
+  const ranked = dedupeByFingerprint(ok).sort(rankCompare);
+  const kept = [];
+  for (let i = 0; i < ranked.length && kept.length < 30; i++) {
+    const r = ranked[i];
+    if (playTier(r) === 3 && i >= 15) continue;
+    kept.push(r);
+  }
+  kept.forEach((r, i) => {
+    r.key = stableKey(r.api);
+    r.quickSearch = i < 8 ? 1 : 0; // 只有 Top 8 参与电视全局快搜
+  });
+  return kept;
+}
+
+// ---------- 精选直播（curated m3u） ----------
+const CURATED_MIN_CHANNELS = 30;
+const CURATED_GROUPS = ['央视', '卫视', '影视频道', '少儿新闻纪实'];
+const CURATED_EXTRA_WHITELIST = /(卡酷少儿|金鹰卡通|炫动卡通|优漫卡通|嘉佳卡通|哈哈炫动|深圳少儿|北京纪实|金鹰纪实|上海纪实|纪实人文|科教|探索|发现)/;
+const CURATED_EXTRA_MAX = 20; // 少儿新闻纪实组上限
+const SATELLITE_PROVINCES = ['北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江', '上海', '东方', '江苏', '浙江', '安徽', '福建', '东南', '江西', '山东', '河南', '湖北', '湖南', '广东', '深圳', '广西', '海南', '重庆', '四川', '贵州', '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '延边', '厦门', '兵团', '农林', '三沙', '海峡'];
+const CURATED_LIVE_URL = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'wredns/maccms-source-checker'}/main/output/live_curated.m3u`;
+
+// 频道名归一：返回 { key, name, group } 或 null（不属目标分组 → 丢弃）
+function canonChannel(rawName) {
+  let n = String(rawName || '').replace(/[\s\u3000]+/g, '').replace(/[|｜]/g, '').trim();
+  if (!n) return null;
+  n = n.replace(/(超高清|高清|超清|蓝光|标清|流畅|测试|备用|H\.?265|HEVC|HD|FHD|UHD|4K|SD|\d{3,4}[pP])$/i, '');
+  const cctv = n.match(/^(?:CCTV|中央(?:电视台)?|中央电视台)[-－—_]?(\d{1,2})(\+|PLUS)?/i);
+  if (cctv) {
+    const num = Number(cctv[1]);
+    if (num >= 1 && num <= 17) {
+      const plus = cctv[2] ? '+' : '';
+      return { key: `CCTV-${num}${plus}`, name: `CCTV-${num}${plus}`, group: '央视' };
+    }
+  }
+  if (/^CGTN/i.test(n)) return { key: 'CGTN', name: 'CGTN', group: '央视' };
+  if (/卫视/.test(n)) {
+    for (const p of SATELLITE_PROVINCES) {
+      if (n.includes(p)) return { key: `${p}卫视`, name: `${p}卫视`, group: '卫视' };
+    }
+    return null;
+  }
+  if (/^CHC/i.test(n)) return { key: n.toUpperCase().slice(0, 20), name: n, group: '影视频道' };
+  if (/(少儿|卡通|动画|新闻|纪实|纪录|探索)/.test(n)) {
+    // 只保留知名频道（避免上百个地方「新闻综合」台塞爆列表）
+    if (!CURATED_EXTRA_WHITELIST.test(n)) return null;
+    const name = n.replace(/频道$/, '').slice(0, 20);
+    return { key: name, name, group: '少儿新闻纪实' };
+  }
+  return null;
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
+}
+
+// 单条候选流探测：2xx 且 content-type 非 HTML 视为可播；404/410/ENOTFOUND/ECONNREFUSED 视为强死
+async function probeCuratedChannel(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'okhttp/4.9.3' },
+      redirect: 'follow',
+    });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    try { await res.body?.cancel(); } catch {}
+    if (res.status >= 400) return { ok: false, dead: res.status === 404 || res.status === 410 };
+    if (ct.includes('text/html')) return { ok: false, dead: false };
+    return { ok: true };
+  } catch (e) {
+    const code = (e.cause && e.cause.code) || '';
+    return { ok: false, dead: /ENOTFOUND|ECONNREFUSED/.test(code) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 由 liveResults 的 channelList 合成精选 m3u（返回 { count, text } 或 null）
+async function buildCuratedLive(liveResults) {
+  const byKey = new Map(); // key -> { key, name, group, cands: [{url, prio}] }
+  for (const r of liveResults) {
+    if (!r || r.status !== 'ok' || !Array.isArray(r.channelList)) continue;
+    for (const ch of r.channelList) {
+      const url = String(ch.url || '');
+      if (!/^https?:\/\//i.test(url)) continue;
+      if (/^https?:\/\/\[/i.test(url)) continue; // IPv6 字面量
+      if (/^https?:\/\/(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/i.test(url)) continue; // 私网
+      const c = canonChannel(ch.name);
+      if (!c) continue;
+      let e = byKey.get(c.key);
+      if (!e) { e = { ...c, cands: [] }; byKey.set(c.key, e); }
+      e.cands.push({ url, prio: r.prio || 99 });
+    }
+  }
+  if (!byKey.size) { log('精选直播：无候选频道'); return null; }
+
+  // 探测前裁剪：每频道按源优先级去重 host、最多 6 条候选（控制探测规模）
+  const flat = [];
+  for (const e of byKey.values()) {
+    const seenHost = new Set();
+    e.cands = [...e.cands].sort((a, b) => a.prio - b.prio).filter(c => {
+      const h = hostOf(c.url);
+      if (!h || seenHost.has(h)) return false;
+      seenHost.add(h);
+      return true;
+    }).slice(0, 6);
+    for (const c of e.cands) flat.push({ key: e.key, c });
+  }
+  log(`精选直播：${byKey.size} 个频道 / ${flat.length} 条候选流，开始探测`);
+  // 探测（并发 12，单条 4s 超时）
+  const probed = await runPool(flat.map(x => async () => ({ ...x, p: await probeCuratedChannel(x.c.url) })), 12);
+  const byKeyProbed = new Map();
+  for (const x of probed) {
+    if (!byKeyProbed.has(x.key)) byKeyProbed.set(x.key, []);
+    byKeyProbed.get(x.key).push(x);
+  }
+
+  const chosen = [];
+  for (const [key, e] of byKey) {
+    const list = byKeyProbed.get(key) || [];
+    const okSorted = list.filter(x => x.p.ok).sort((a, b) => (a.c.prio - b.c.prio));
+    const hostSeen = new Set();
+    const streams = [];
+    for (const x of okSorted) {
+      const h = hostOf(x.c.url);
+      if (!h || hostSeen.has(h)) continue;
+      hostSeen.add(h);
+      streams.push(x.c.url);
+      if (streams.length >= 4) break;
+    }
+    // 防海外误杀保底：央视/卫视 2xx 不足 2 条 → 按源优先级用非 dead 候选补
+    if (streams.length < 2 && (e.group === '央视' || e.group === '卫视')) {
+      for (const x of list) {
+        if (x.p.dead) continue;
+        const h = hostOf(x.c.url);
+        if (!h || hostSeen.has(h)) continue;
+        hostSeen.add(h);
+        streams.push(x.c.url);
+        if (streams.length >= 2) break;
+      }
+    }
+    if (streams.length) chosen.push({ ...e, streams });
+  }
+
+  // 分组排序：央视(CCTV 数字序) → 卫视(省份表序) → 影视 → 少儿新闻纪实
+  const order = (c) => {
+    const gi = CURATED_GROUPS.indexOf(c.group);
+    if (c.group === '央视') {
+      const m = c.key.match(/CCTV-(\d+)/);
+      return [gi, m ? Number(m[1]) : 99, c.key];
+    }
+    if (c.group === '卫视') {
+      const i = SATELLITE_PROVINCES.indexOf(c.key.replace('卫视', ''));
+      return [gi, i < 0 ? 99 : i, c.key];
+    }
+    return [gi, 0, c.key];
+  };
+  chosen.sort((a, b) => {
+    const oa = order(a), ob = order(b);
+    return oa[0] - ob[0] || oa[1] - ob[1] || String(oa[2]).localeCompare(String(ob[2]));
+  });
+
+  // 少儿新闻纪实组封顶（≤20）
+  const groupCount = {};
+  const capped = chosen.filter(c => {
+    groupCount[c.group] = (groupCount[c.group] || 0) + 1;
+    return !(c.group === '少儿新闻纪实' && groupCount[c.group] > CURATED_EXTRA_MAX);
+  });
+
+  const lines = ['#EXTM3U'];
+  for (const c of capped) {
+    for (const u of c.streams) {
+      lines.push(`#EXTINF:-1 tvg-name="${c.name}" group-title="${c.group}",${c.name}`);
+      lines.push(u);
+    }
+  }
+  const text = lines.join('\n') + '\n';
+  log(`精选直播：${capped.length} 个频道 / ${lines.length > 1 ? (lines.length - 1) / 2 : 0} 条流 / ${Math.round(text.length / 1024)}KB`);
+  if (capped.length < CURATED_MIN_CHANNELS) {
+    log(`精选直播：频道数 ${capped.length} < ${CURATED_MIN_CHANNELS}，跳过覆盖（保留旧文件）`);
+    return { count: capped.length, text: null };
+  }
+  return { count: capped.length, text };
+}
+
 // ---------- 输出 ----------
-function buildOutputs(results, liveResults = []) {
+function buildOutputs(results, liveResults = [], curated = null) {
   const now = new Date().toISOString();
-  const okList = results.filter(r => r.status === 'ok');
+  const okAll = results.filter(r => r.status === 'ok').length;
+  const okList = finalizeSites(results); // 镜像去重 + 排序 + 截断(≤30) + key/quickSearch
   const liveOk = liveResults
     .filter(r => r.status === 'ok')
     .sort((a, b) => (b.probeRatio - a.probeRatio) || (b.channels - a.channels));
 
+  // 直播 lives：精选（curated）置顶，其余非 curateOnly 的可用源随后
+  const lives = [];
+  if (curated && curated.text && curated.count >= CURATED_MIN_CHANNELS) {
+    lives.push({ name: `精选直播（${curated.count}台）`, type: 0, url: CURATED_LIVE_URL });
+  }
+  for (const r of liveOk) {
+    if (r.curateOnly) continue;
+    const item = { name: `${r.name}（${r.channels}台）`, type: 0, url: r.url };
+    if (r.epg) item.epg = r.epg;
+    lives.push(item);
+  }
+
   // TVBox / FongMi 影视TV 配置（点播 sites + 直播 lives）
   const tvbox = {
     name: '星辰TVBox 每日实测源（点播+直播）',
-    notes: `检测时间 ${now}；点播 ${okList.length} 个实测可用接口，直播 ${liveOk.length} 个可用源。仅供学习研究，请勿商用。`,
+    notes: `检测时间 ${now}；点播 ${okList.length} 个实测可用接口（检测通过 ${okAll} 个），直播 ${liveOk.length} 个可用源。仅供学习研究，请勿商用。`,
     updated: now,
-    sites: okList.map((r, i) => ({
-      key: r.key || `s${i + 1}`,
-      name: r.name,
+    sites: okList.map(r => ({
+      key: r.key,
+      name: cleanName(r.name),
       type: 1,
       api: r.api,
       searchable: 1,
-      quickSearch: 1,
+      quickSearch: r.quickSearch,
       filterable: 1,
     })),
-    lives: liveOk.map(r => {
-      const item = { name: `${r.name}（${r.channels}台）`, type: 0, url: r.url };
-      if (r.epg) item.epg = r.epg;
-      return item;
-    }),
+    lives,
     notice: `配置每日 08:30 自动更新；如当前地址失效，可依次尝试：${ACCEL_PREFIX.slice(0, -1)} / gh-proxy.com / cdn.jsdelivr.net 加速的同一仓库路径`,
   };
 
@@ -514,17 +797,12 @@ function buildOutputs(results, liveResults = []) {
   const libretvApis = {
     updated: now,
     count: okList.length,
-    apis: okList.map(r => ({ name: r.name, api: r.api })),
+    apis: okList.map(r => ({ name: cleanName(r.name), api: r.api })),
   };
 
   // LibreTV customer_site.js（可直接替换部署目录中的 js/customer_site.js）
-  const used = new Set();
   const jsEntries = okList
-    .map(r => {
-      const key = makeKey(r.api, used);
-      r.key = key; // 回填，供 tvbox 使用同一 key
-      return `    ${key}: {\n        api: '${r.api}',\n        name: '${r.name.replace(/'/g, "\\'")}',\n    }`;
-    })
+    .map(r => `    ${r.key}: {\n        api: '${r.api}',\n        name: '${cleanName(r.name).replace(/'/g, "\\'")}',\n    }`)
     .join(',\n');
   const customerSiteJs =
     `// 由 maccms-source-checker 自动生成于 ${now}\n` +
@@ -565,7 +843,7 @@ function buildOutputs(results, liveResults = []) {
     `# 采集接口与直播源检测报告\n\n` +
     `- **检测时间**：${now}\n` +
     `- **模式**：${FULL_MODE ? 'full（含播放流抽查）' : 'standard（连通+搜索+详情）'}\n` +
-    `- **点播结果**：${okList.length} 个可用 / 共检测 ${results.length} 个接口\n` +
+    `- **点播结果**：${okAll} 个可用（精选保留 ${okList.length} 个）/ 共检测 ${results.length} 个接口\n` +
     (liveResults.length ? `- **直播结果**：${liveOk.length} 个可用 / 共检测 ${liveResults.length} 个源\n` : '') +
     `\n| 状态 | 名称 | 接口地址 | 片库总数 | 搜索耗时 | 播放抽查 | 来源 |\n|---|---|---|---|---|---|---|\n${rows}\n${liveSection}\n` +
     `> 采集接口与直播列表均来自公开社区分享，本工具仅做可用性检测，仅供学习研究，请勿用于商业用途。\n`;
@@ -575,7 +853,9 @@ function buildOutputs(results, liveResults = []) {
     mode: FULL_MODE ? 'full' : 'standard',
     summary: {
       total: results.length,
-      ok: okList.length,
+      ok: okAll,
+      kept: okList.length,
+      curatedChannels: curated && curated.text ? curated.count : 0,
       searchEmpty: results.filter(r => r.status === 'search_empty').length,
       noPlayUrl: results.filter(r => r.status === 'no_play_url').length,
       invalid: results.filter(r => r.status === 'invalid').length,
@@ -595,7 +875,7 @@ function buildOutputs(results, liveResults = []) {
     .filter(r => r.status === 'ok' && r.playCheck === 'stream_blocked')
     .map(r => r.api);
 
-  return { tvbox, libretvApis, customerSiteJs, report, machine };
+  return { tvbox, libretvApis, customerSiteJs, report, machine, curatedText: curated && curated.text ? curated.text : null };
 }
 
 function writeOutputs(out) {
@@ -612,6 +892,8 @@ function writeOutputs(out) {
   }
   const dateStamp = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(path.join(HISTORY_DIR, `${dateStamp}.json`), JSON.stringify(out.machine, null, 2));
+  // 精选直播 m3u：当天频道数不足（<30）时 curatedText 为 null → 不覆盖旧文件
+  if (out.curatedText) fs.writeFileSync(path.join(OUTPUT_DIR, 'live_curated.m3u'), out.curatedText);
 }
 
 // ---------- 主流程 ----------
@@ -620,29 +902,35 @@ async function main() {
 
   // 1. 拉取上游
   const cfg = JSON.parse(fs.readFileSync(UPSTREAMS_FILE, 'utf-8'));
-  const collected = [];
-  for (const up of cfg.upstreams) {
+  // 上游并发拉取（池 4），跳过 disabled
+  const ups = (cfg.upstreams || []).filter(up => !up.disabled);
+  const perUp = await runPool(ups.map(up => async () => {
     log(`拉取上游 ${up.name} (${up.url || `${up.repo}/${up.file}`}) ...`);
     try {
       const raw = await fetchUpstreamRaw(up);
       const parsed = parseUpstream(up.name, up.format, raw);
       log(`  解析到 ${parsed.length} 个接口`);
-      collected.push(...parsed);
+      return parsed;
     } catch (e) {
       log(`  ⚠️ 上游获取失败：${e.message}`);
+      return [];
     }
-  }
+  }), 4);
+  const collected = perUp.flat();
 
-  // 2. 去重
-  const seen = new Set();
+  // 2. 去重（先 normalizeApi 再 dedupeKey；冲突优先 https）
+  const seen = new Map(); // key -> index in sources
   const sources = [];
   for (const s of collected) {
-    const k = dedupeKey(s.api);
-    if (!seen.has(k)) {
-      seen.add(k);
-      s.api = normalizeApi(s.api);
-      sources.push(s);
+    const api = normalizeApi(s.api);
+    const k = dedupeKey(api);
+    if (seen.has(k)) {
+      const prev = sources[seen.get(k)];
+      if (prev && prev.api.startsWith('http://') && api.startsWith('https://')) prev.api = api;
+      continue;
     }
+    seen.set(k, sources.length);
+    sources.push({ ...s, api });
   }
   log(`合并去重后共 ${sources.length} 个待检测接口`);
 
@@ -651,9 +939,10 @@ async function main() {
 
   // 3.5 直播（TV）源检测
   let liveResults = [];
-  if (cfg.liveUpstreams && cfg.liveUpstreams.length) {
-    log(`开始直播（TV）源检测：${cfg.liveUpstreams.length} 个上游（GitHub 地址经 ${ACCEL_PREFIX} 加速后实测）`);
-    liveResults = await runPool(cfg.liveUpstreams.map(up => () => verifyLive(up)), 4);
+  const liveUps = (cfg.liveUpstreams || []).filter(up => !up.disabled);
+  if (liveUps.length) {
+    log(`开始直播（TV）源检测：${liveUps.length} 个上游（GitHub 地址经 ${ACCEL_PREFIX} 加速后实测）`);
+    liveResults = await runPool(liveUps.map(up => () => verifyLive(up)), 4);
     const liveOk = liveResults.filter(r => r.status === 'ok');
     for (const r of liveResults) {
       log(r.status === 'ok'
@@ -663,19 +952,35 @@ async function main() {
     log(`直播源检测完成：${liveOk.length}/${liveResults.length} 个可用`);
   }
 
+  // 3.6 精选直播（curated m3u）
+  const curated = await buildCuratedLive(liveResults);
+
   // 4. 生成并写盘
-  const out = buildOutputs(results, liveResults);
+  const out = buildOutputs(results, liveResults, curated);
   writeOutputs(out);
 
   const okCount = results.filter(r => r.status === 'ok').length;
   log(`检测完成：${okCount}/${results.length} 个接口可用`);
-  log(`输出文件：output/tvbox.json | output/libretv_apis.json | output/libretv_customer_site.js | output/report.md | output/checked_sources.json | output/history/`);
+  log(`输出文件：output/tvbox.json | output/libretv_apis.json | output/libretv_customer_site.js | output/report.md | output/checked_sources.json | output/live_curated.m3u | output/history/`);
   if (results.filter(r => r.status === 'ok').length === 0) {
     process.exitCode = 1; // 全部失效时让 CI 报警
   }
 }
 
-main().catch(e => {
-  console.error('检测流程异常：', e);
-  process.exit(1);
-});
+// 仅作为脚本直接运行时才执行主流程（被 import 时不执行，便于单测内部函数）
+const isMain = (() => {
+  try { return path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url); }
+  catch { return false; }
+})();
+if (isMain) {
+  main().catch(e => {
+    console.error('检测流程异常：', e);
+    process.exit(1);
+  });
+}
+
+export {
+  normalizeApi, canonicalKey, dedupeKey, stableKey, cleanName,
+  playTier, rankCompare, dedupeByFingerprint, finalizeSites,
+  canonChannel, parseLiveList, buildCuratedLive, m3u8Fp,
+};
