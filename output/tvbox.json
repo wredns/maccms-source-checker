@@ -1,8 +1,35 @@
 {
   "name": "星辰TVBox 每日实测源（点播+直播）",
-  "notes": "检测时间 2026-12-31T15:14:39.404Z；点播 20 个实测可用接口（检测通过 37 个），直播 4 个可用源。仅供学习研究，请勿商用。",
-  "updated": "2026-12-31T15:14:39.404Z",
+  "notes": "检测时间 2026-12-31T16:34:35.310Z；点播 20 个实测可用接口（检测通过 37 个），直播 4 个可用源。仅供学习研究，请勿商用。",
+  "updated": "2026-12-31T16:34:35.310Z",
   "sites": [
+    {
+      "key": "hongniuzy2_5d4eb4",
+      "name": "红牛资源",
+      "type": 1,
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jyzyapi_e88f2e",
+      "name": "金鹰资源",
+      "type": 1,
+      "api": "https://jyzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "mdzyapi_77fe50",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
     {
       "key": "ckzy_d24e70",
       "name": "ckzy采集",
@@ -13,19 +40,10 @@
       "filterable": 1
     },
     {
-      "key": "moduapi_db51e1",
-      "name": "魔都资源",
+      "key": "changzhang_c8b249",
+      "name": "厂长┃二号",
       "type": 1,
-      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "hongniuzy2_5d4eb4",
-      "name": "红牛资源",
-      "type": 1,
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "api": "https://api.changzhang.tv/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -49,15 +67,6 @@
       "filterable": 1
     },
     {
-      "key": "changzhang_c8b249",
-      "name": "厂长┃二号",
-      "type": 1,
-      "api": "https://api.changzhang.tv/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "cmsyun2_75abc9",
       "name": "新4K采集",
       "type": 1,
@@ -67,37 +76,10 @@
       "filterable": 1
     },
     {
-      "key": "jyzyapi_e88f2e",
-      "name": "金鹰资源",
+      "key": "dyttcj_ef2d49",
+      "name": "天堂┃资源",
       "type": 1,
-      "api": "https://jyzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "dyttzyapi_318252",
-      "name": "电影天堂资源",
-      "type": 1,
-      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "yyzytv_a398d9",
-      "name": "优质┃采集",
-      "type": 1,
-      "api": "https://api.yyzy-tv.vip/inc/apijson.php",
-      "searchable": 1,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "ukuapi88_11d51c",
-      "name": "U酷┃资源",
-      "type": 1,
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
+      "api": "https://api.dyttcj.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 1
@@ -112,10 +94,28 @@
       "filterable": 1
     },
     {
+      "key": "ukuapi88_11d51c",
+      "name": "U酷┃资源",
+      "type": 1,
+      "api": "https://api.ukuapi88.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
       "key": "guangsuapi_138f25",
       "name": "光速资源",
       "type": 1,
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "yyzytv_a398d9",
+      "name": "优质┃采集",
+      "type": 1,
+      "api": "https://api.yyzy-tv.vip/inc/apijson.php",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 1
@@ -139,19 +139,10 @@
       "filterable": 1
     },
     {
-      "key": "zuidapi_115c69",
-      "name": "最大资源",
+      "key": "xinlangapi_ffbf88",
+      "name": "新浪采集",
       "type": 1,
-      "api": "https://api.zuidapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "filterable": 1
-    },
-    {
-      "key": "subocaiji_8db22a",
-      "name": "素博资源",
-      "type": 1,
-      "api": "https://subocaiji.com/api.php/provide/vod",
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 1
@@ -161,6 +152,15 @@
       "name": "豪华资源",
       "type": 1,
       "api": "https://hhzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "zuidapi_115c69",
+      "name": "最大资源",
+      "type": 1,
+      "api": "https://api.zuidapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 1
@@ -191,14 +191,14 @@
       "url": "https://raw.githubusercontent.com/wredns/maccms-source-checker/main/output/live_curated.m3u"
     },
     {
-      "name": "聚合直播IPTV4（286台）",
-      "type": 0,
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
-    },
-    {
       "name": "广东电信IPTV（160台）",
       "type": 0,
       "url": "https://ghfast.top/https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"
+    },
+    {
+      "name": "聚合直播IPTV4（270台）",
+      "type": 0,
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
     }
   ],
   "notice": "配置每日 08:30 自动更新；如当前地址失效，可依次尝试：https://ghfast.top / gh-proxy.com / cdn.jsdelivr.net 加速的同一仓库路径"

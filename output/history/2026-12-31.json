@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T15:14:39.404Z",
+  "updated": "2026-12-31T16:34:35.310Z",
   "mode": "full",
   "summary": {
     "total": 54,
@@ -23,10 +23,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 18,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 769,
+      "searchMs": 770,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.659Z",
+      "checkedAt": "2026-12-31T16:32:48.612Z",
       "sampleFp": "public/playback/4dbe6589908bcc33eb8695290e11dcf0",
       "key": "juliang_b571bb",
       "quickSearch": 0
@@ -39,10 +39,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 1000,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 750,
+      "searchMs": 721,
       "playCheck": "fail(HTTP 404)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.660Z",
+      "checkedAt": "2026-12-31T16:32:48.613Z",
       "sampleFp": "video/santiduanpianjipingxingzhijing/34264fd5af72"
     },
     {
@@ -53,10 +53,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 1000,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 334,
+      "searchMs": 319,
       "playCheck": "fail(HTTP 404)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.661Z",
+      "checkedAt": "2026-12-31T16:32:48.614Z",
       "sampleFp": "20261223/ns9cwkrh"
     },
     {
@@ -70,7 +70,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.662Z"
+      "checkedAt": "2026-12-31T16:32:48.615Z"
     },
     {
       "name": "闪电资源",
@@ -83,7 +83,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.664Z"
+      "checkedAt": "2026-12-31T16:32:48.616Z"
     },
     {
       "name": "光速资源",
@@ -93,10 +93,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 124,
+      "searchMs": 234,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.665Z",
+      "checkedAt": "2026-12-31T16:32:48.617Z",
       "sampleFp": "play/epyxvv1a",
       "key": "guangsuapi_138f25",
       "quickSearch": 0
@@ -109,10 +109,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 41,
-      "playCheck": "fail(UND_ERR_CONNECT_TIMEOUT)",
+      "searchMs": 133,
+      "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.665Z",
+      "checkedAt": "2026-12-31T16:32:48.617Z",
       "sampleFp": "play/erkm77wa",
       "key": "jyzyapi_e88f2e",
       "quickSearch": 1
@@ -125,13 +125,11 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 263,
+      "searchMs": 294,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:12:59.666Z",
-      "sampleFp": "play/bqxm883a",
-      "key": "subocaiji_8db22a",
-      "quickSearch": 0
+      "checkedAt": "2026-12-31T16:32:48.618Z",
+      "sampleFp": "play/bqxm883a"
     },
     {
       "name": "红牛资源",
@@ -141,10 +139,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 178,
+      "searchMs": 128,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:00.214Z",
+      "checkedAt": "2026-12-31T16:32:49.625Z",
       "sampleFp": "play/bo26jjza",
       "key": "hongniuzy2_5d4eb4",
       "quickSearch": 1
@@ -157,10 +155,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 629,
+      "searchMs": 267,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:00.536Z",
+      "checkedAt": "2026-12-31T16:32:49.723Z",
       "sampleFp": "play/av29jjva",
       "key": "hhzyapi_bca68c",
       "quickSearch": 0
@@ -173,10 +171,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 271,
+      "searchMs": 372,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:01.252Z",
+      "checkedAt": "2026-12-31T16:32:49.925Z",
       "sampleFp": "play/erkm77wa"
     },
     {
@@ -187,10 +185,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 9,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 156,
+      "searchMs": 237,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:01.830Z",
+      "checkedAt": "2026-12-31T16:32:50.951Z",
       "sampleFp": "play/dwprggje",
       "key": "jszyapi_34b632",
       "quickSearch": 0
@@ -203,10 +201,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 4,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 106,
+      "searchMs": 87,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:02.085Z",
+      "checkedAt": "2026-12-31T16:32:51.345Z",
       "sampleFp": "20261223/49252_a06df170",
       "key": "ffzyapi_0c379e",
       "quickSearch": 0
@@ -219,13 +217,11 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 4,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 122,
+      "searchMs": 147,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:02.671Z",
-      "sampleFp": "20261223/tlhfmjwn",
-      "key": "moduapi_db51e1",
-      "quickSearch": 1
+      "checkedAt": "2026-12-31T16:32:51.346Z",
+      "sampleFp": "20261223/tlhfmjwn"
     },
     {
       "name": "如意资源",
@@ -235,10 +231,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 8,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 398,
+      "searchMs": 2313,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:02.714Z",
+      "checkedAt": "2026-12-31T16:32:51.574Z",
       "sampleFp": "20261223/45355_eeed1750",
       "key": "rycjapi_a6452a",
       "quickSearch": 1
@@ -251,13 +247,11 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 3,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 59,
+      "searchMs": 77,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:02.735Z",
-      "sampleFp": "20261223/37633_51b030d0",
-      "key": "dyttzyapi_318252",
-      "quickSearch": 0
+      "checkedAt": "2026-12-31T16:32:51.737Z",
+      "sampleFp": "20261223/37633_51b030d0"
     },
     {
       "name": "天涯资源",
@@ -270,7 +264,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:02.792Z"
+      "checkedAt": "2026-12-31T16:32:51.899Z"
     },
     {
       "name": "U酷资源",
@@ -280,10 +274,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 6,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 107,
+      "searchMs": 130,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:03.050Z",
+      "checkedAt": "2026-12-31T16:32:52.209Z",
       "sampleFp": "20261223/lxgwbqdw"
     },
     {
@@ -294,10 +288,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 7,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 311,
+      "searchMs": 1340,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:03.258Z",
+      "checkedAt": "2026-12-31T16:32:52.833Z",
       "sampleFp": "20261223/clgnqgj0",
       "key": "s360zy_06ac92",
       "quickSearch": 1
@@ -308,13 +302,13 @@
       "upstream": "tvbox-config",
       "status": "ok",
       "reason": "搜索/详情/播放地址均正常",
-      "total": 128545,
-      "sampleName": "人工智能2026",
-      "searchMs": 200,
+      "total": 128587,
+      "sampleName": "请竞争对手停止撒娇",
+      "searchMs": 326,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:03.480Z",
-      "sampleFp": "wjv6/202612/31/f3xgkcdntt95/video"
+      "checkedAt": "2026-12-31T16:32:53.267Z",
+      "sampleFp": "wjv8/202612/31/evrevtquby97/video"
     },
     {
       "name": "无尽采集2",
@@ -322,13 +316,13 @@
       "upstream": "tvbox-config",
       "status": "ok",
       "reason": "搜索/详情/播放地址均正常",
-      "total": 128545,
-      "sampleName": "人工智能2026",
-      "searchMs": 158,
+      "total": 128587,
+      "sampleName": "请竞争对手停止撒娇",
+      "searchMs": 263,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:05.031Z",
-      "sampleFp": "wjv6/202612/31/f3xgkcdntt95/video",
+      "checkedAt": "2026-12-31T16:32:54.303Z",
+      "sampleFp": "wjv8/202612/31/evrevtquby97/video",
       "key": "wujinapi_9360ba",
       "quickSearch": 0
     },
@@ -340,11 +334,13 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 297,
+      "searchMs": 263,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:05.290Z",
-      "sampleFp": "play/bqxm883a"
+      "checkedAt": "2026-12-31T16:32:54.474Z",
+      "sampleFp": "play/bqxm883a",
+      "key": "xinlangapi_ffbf88",
+      "quickSearch": 0
     },
     {
       "name": "百度采集",
@@ -357,7 +353,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:05.781Z"
+      "checkedAt": "2026-12-31T16:32:54.941Z"
     },
     {
       "name": "ckzy采集",
@@ -367,10 +363,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 2,
       "sampleName": "妖艳西游记",
-      "searchMs": 112,
+      "searchMs": 166,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:05.888Z",
+      "checkedAt": "2026-12-31T16:32:55.170Z",
       "sampleFp": "20240531/4l0y5fjz",
       "key": "ckzy_d24e70",
       "quickSearch": 1
@@ -386,7 +382,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:06.019Z"
+      "checkedAt": "2026-12-31T16:32:55.180Z"
     },
     {
       "name": "新4K采集",
@@ -396,10 +392,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 1,
       "sampleName": "后西游记 第一季",
-      "searchMs": 216,
+      "searchMs": 221,
       "playCheck": "no-m3u8(mp4)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:06.038Z",
+      "checkedAt": "2026-12-31T16:32:55.201Z",
       "key": "cmsyun2_75abc9",
       "quickSearch": 1
     },
@@ -414,7 +410,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:06.158Z"
+      "checkedAt": "2026-12-31T16:32:55.271Z"
     },
     {
       "name": "快帆",
@@ -427,7 +423,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:06.443Z"
+      "checkedAt": "2026-12-31T16:32:55.300Z"
     },
     {
       "name": "乐视",
@@ -440,7 +436,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:06.497Z"
+      "checkedAt": "2026-12-31T16:32:55.325Z"
     },
     {
       "name": "影视 | 天涯",
@@ -453,7 +449,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:06.512Z"
+      "checkedAt": "2026-12-31T16:32:55.498Z"
     },
     {
       "name": "影视 | 非凡[直连]",
@@ -463,10 +459,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 4,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 81,
+      "searchMs": 72,
       "playCheck": "fail(HTTP 403)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:06.638Z",
+      "checkedAt": "2026-12-31T16:32:55.614Z",
       "sampleFp": "20261223/49252_a06df170"
     },
     {
@@ -477,10 +473,10 @@
       "reason": "详情未返回可播放地址",
       "total": 66571,
       "sampleName": "小明和外星阿绿的搞笑日常",
-      "searchMs": 826,
+      "searchMs": 795,
       "playCheck": "skipped",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:06.672Z"
+      "checkedAt": "2026-12-31T16:32:55.639Z"
     },
     {
       "name": "️天堂┃采集",
@@ -490,10 +486,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 3,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 60,
+      "searchMs": 66,
       "playCheck": "fail(HTTP 403)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:06.913Z",
+      "checkedAt": "2026-12-31T16:32:55.930Z",
       "sampleFp": "20261223/37633_51b030d0"
     },
     {
@@ -504,10 +500,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 4,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 67,
+      "searchMs": 69,
       "playCheck": "fail(HTTP 403)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:07.007Z",
+      "checkedAt": "2026-12-31T16:32:56.031Z",
       "sampleFp": "20261223/49252_a06df170"
     },
     {
@@ -521,7 +517,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:07.056Z"
+      "checkedAt": "2026-12-31T16:32:56.618Z"
     },
     {
       "name": "速播┃资源",
@@ -531,10 +527,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 656,
+      "searchMs": 765,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:07.512Z",
+      "checkedAt": "2026-12-31T16:32:56.936Z",
       "sampleFp": "play/bqxm883a"
     },
     {
@@ -548,7 +544,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:07.533Z"
+      "checkedAt": "2026-12-31T16:32:57.022Z"
     },
     {
       "name": "暴风┃镜像",
@@ -558,10 +554,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 1000,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 280,
+      "searchMs": 397,
       "playCheck": "fail(HTTP 404)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:08.041Z",
+      "checkedAt": "2026-12-31T16:32:57.024Z",
       "sampleFp": "video/santiduanpianjipingxingzhijing/34264fd5af72"
     },
     {
@@ -572,10 +568,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 6,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 66,
+      "searchMs": 235,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:08.054Z",
+      "checkedAt": "2026-12-31T16:32:57.283Z",
       "sampleFp": "20261223/22645_aa3a4a66",
       "key": "yyzytv_a398d9",
       "quickSearch": 0
@@ -588,10 +584,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 12,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 124,
+      "searchMs": 156,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:08.104Z",
+      "checkedAt": "2026-12-31T16:32:57.334Z",
       "sampleFp": "play/erkm77wa"
     },
     {
@@ -602,10 +598,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 6,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 87,
+      "searchMs": 112,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:08.350Z",
+      "checkedAt": "2026-12-31T16:32:57.517Z",
       "sampleFp": "20261223/lxgwbqdw",
       "key": "ukuapi88_11d51c",
       "quickSearch": 0
@@ -618,10 +614,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 1000,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 434,
+      "searchMs": 475,
       "playCheck": "fail(HTTP 404)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:08.754Z",
+      "checkedAt": "2026-12-31T16:32:57.604Z",
       "sampleFp": "20261223/ns9cwkrh"
     },
     {
@@ -632,10 +628,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 7,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 1471,
+      "searchMs": 1366,
       "playCheck": "fail(HTTP 403)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:08.812Z",
+      "checkedAt": "2026-12-31T16:32:58.048Z",
       "sampleFp": "aafe7061/20261223/39458",
       "key": "jjzyapi_c45be6",
       "quickSearch": 0
@@ -648,10 +644,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 9,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 128,
+      "searchMs": 174,
       "playCheck": "fail(UND_ERR_SOCKET)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:09.610Z",
+      "checkedAt": "2026-12-31T16:32:58.189Z",
       "sampleFp": "play/dwprggje"
     },
     {
@@ -662,10 +658,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 8,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 500,
+      "searchMs": 512,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:09.874Z",
+      "checkedAt": "2026-12-31T16:32:58.731Z",
       "sampleFp": "play/150993/e1",
       "key": "changzhang_c8b249",
       "quickSearch": 1
@@ -678,10 +674,10 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 3,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 357,
+      "searchMs": 367,
       "playCheck": "fail(HTTP 403)",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:09.969Z",
+      "checkedAt": "2026-12-31T16:32:58.884Z",
       "sampleFp": "20261223/37633_51b030d0"
     },
     {
@@ -692,10 +688,10 @@
       "reason": "详情未返回可播放地址",
       "total": 26,
       "sampleName": "三体短篇集平行之境",
-      "searchMs": 2280,
+      "searchMs": 1736,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:10.447Z"
+      "checkedAt": "2026-12-31T16:32:59.160Z"
     },
     {
       "name": "天天┃影视",
@@ -708,7 +704,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": true,
-      "checkedAt": "2026-12-31T15:13:10.644Z"
+      "checkedAt": "2026-12-31T16:32:59.526Z"
     },
     {
       "name": "闪电┃二号",
@@ -721,7 +717,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:10.676Z"
+      "checkedAt": "2026-12-31T16:32:59.614Z"
     },
     {
       "name": "🥬牛牛资源",
@@ -734,7 +730,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:10.780Z"
+      "checkedAt": "2026-12-31T16:32:59.949Z"
     },
     {
       "name": "🥬丫丫资源",
@@ -747,7 +743,7 @@
       "searchMs": null,
       "playCheck": "skipped",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:10.994Z"
+      "checkedAt": "2026-12-31T16:33:00.314Z"
     },
     {
       "name": "🥬魔都资源",
@@ -757,11 +753,13 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 4,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 133,
+      "searchMs": 135,
       "playCheck": "ok",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:11.163Z",
-      "sampleFp": "20261223/tlhfmjwn"
+      "checkedAt": "2026-12-31T16:33:00.365Z",
+      "sampleFp": "20261223/tlhfmjwn",
+      "key": "mdzyapi_77fe50",
+      "quickSearch": 1
     },
     {
       "name": "🥬最大资源",
@@ -769,13 +767,13 @@
       "upstream": "fengdou",
       "status": "ok",
       "reason": "搜索/详情/播放地址均正常",
-      "total": 127803,
-      "sampleName": "死灵法师：起源",
-      "searchMs": 197,
+      "total": 127805,
+      "sampleName": "人工智能2026",
+      "searchMs": 432,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:11.278Z",
-      "sampleFp": "yyv16/202612/30/n63yi4rmuy19/video",
+      "checkedAt": "2026-12-31T16:33:00.559Z",
+      "sampleFp": "yyv16/202612/31/m98ytqz9c819/video",
       "key": "zuidapi_115c69",
       "quickSearch": 0
     },
@@ -787,11 +785,13 @@
       "reason": "搜索/详情/播放地址均正常",
       "total": 3,
       "sampleName": "三体短篇集：平行之境",
-      "searchMs": 71,
+      "searchMs": 64,
       "playCheck": "fail(HTTP 403)",
       "insecure": false,
-      "checkedAt": "2026-12-31T15:13:11.488Z",
-      "sampleFp": "20261223/37633_51b030d0"
+      "checkedAt": "2026-12-31T16:33:00.913Z",
+      "sampleFp": "20261223/37633_51b030d0",
+      "key": "dyttcj_ef2d49",
+      "quickSearch": 0
     }
   ],
   "liveResults": [
@@ -801,13 +801,13 @@
       "rawUrl": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
       "kind": "m3u",
       "epg": "",
-      "channels": 286,
+      "channels": 270,
       "groups": 11,
-      "probeOk": 7,
+      "probeOk": 4,
       "probeTotal": 8,
-      "probeRatio": 88,
+      "probeRatio": 50,
       "status": "ok",
-      "ms": 6325,
+      "ms": 7147,
       "comment": "vbskycn/iptv（10k star）每日自动聚合更新，央视+卫视+地方频道",
       "prio": 1,
       "curateOnly": false
@@ -824,7 +824,7 @@
       "probeTotal": 8,
       "probeRatio": 25,
       "status": "ok",
-      "ms": 5388,
+      "ms": 5589,
       "comment": "collect-tv-txt 聚合轻量版，25 个分组，含央视/卫视/地方/港澳台",
       "prio": 3,
       "curateOnly": true
@@ -837,11 +837,11 @@
       "epg": "",
       "channels": 526,
       "groups": 1,
-      "probeOk": 2,
+      "probeOk": 1,
       "probeTotal": 8,
-      "probeRatio": 25,
+      "probeRatio": 13,
       "status": "ok",
-      "ms": 5738,
+      "ms": 5854,
       "comment": "iptv-org（144k star）中国频道集合，含省级台与网络频道",
       "prio": 4,
       "curateOnly": true
@@ -858,7 +858,7 @@
       "probeTotal": 8,
       "probeRatio": 63,
       "status": "ok",
-      "ms": 5389,
+      "ms": 5315,
       "comment": "YueChan/Live 维护的广东电信直播列表（http 频道占比过低时自动剔除）",
       "prio": 2,
       "curateOnly": false
