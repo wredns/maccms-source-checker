@@ -1,11 +1,7 @@
 {
-  "updated": "2026-12-31T14:36:52.918Z",
-  "count": 22,
+  "updated": "2026-12-31T15:14:39.404Z",
+  "count": 20,
   "apis": [
-    {
-      "name": "虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod"
-    },
     {
       "name": "ckzy采集",
       "api": "https://ckzy.me/api.php/provide/vod"
@@ -19,68 +15,64 @@
       "api": "https://www.hongniuzy2.com/api.php/provide/vod"
     },
     {
-      "name": "素博资源",
-      "api": "https://subocaiji.com/api.php/provide/vod"
-    },
-    {
-      "name": "光速资源",
-      "api": "https://api.guangsuapi.com/api.php/provide/vod"
-    },
-    {
-      "name": "量子资源",
-      "api": "https://cj.lziapi.com/api.php/provide/vod"
-    },
-    {
-      "name": "暴风┃镜像",
-      "api": "https://bfzy2.tv/api.php/provide/vod"
-    },
-    {
-      "name": "厂长┃二号",
-      "api": "https://api.changzhang.tv/api.php/provide/vod"
+      "name": "360采集",
+      "api": "https://360zy.com/api.php/provide/vod"
     },
     {
       "name": "如意资源",
       "api": "https://cj.rycjapi.com/api.php/provide/vod"
     },
     {
-      "name": "豪华资源",
-      "api": "https://hhzyapi.com/api.php/provide/vod"
-    },
-    {
-      "name": "360采集",
-      "api": "https://360zy.com/api.php/provide/vod"
+      "name": "厂长┃二号",
+      "api": "https://api.changzhang.tv/api.php/provide/vod"
     },
     {
       "name": "新4K采集",
       "api": "http://cmsyun2.qijiyun.vip/api.php/provide/vod"
     },
     {
-      "name": "非凡资源",
-      "api": "https://cj.ffzyapi.com/api.php/provide/vod"
-    },
-    {
-      "name": "优质┃采集",
-      "api": "https://api.yyzy-tv.vip/inc/apijson.php"
+      "name": "金鹰资源",
+      "api": "https://jyzyapi.com/api.php/provide/vod"
     },
     {
       "name": "电影天堂资源",
       "api": "https://caiji.dyttzyapi.com/api.php/provide/vod"
     },
     {
+      "name": "优质┃采集",
+      "api": "https://api.yyzy-tv.vip/inc/apijson.php"
+    },
+    {
       "name": "U酷┃资源",
       "api": "https://api.ukuapi88.com/api.php/provide/vod"
+    },
+    {
+      "name": "非凡资源",
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "光速资源",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod"
     },
     {
       "name": "极速资源",
       "api": "https://jszyapi.com/api.php/provide/vod"
     },
     {
-      "name": "无尽采集",
-      "api": "https://api.wujinapi.net/api.php/provide/vod"
+      "name": "无尽采集2",
+      "api": "https://api.wujinapi.me/api.php/provide/vod"
     },
     {
       "name": "最大资源",
       "api": "https://api.zuidapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "素博资源",
+      "api": "https://subocaiji.com/api.php/provide/vod"
+    },
+    {
+      "name": "豪华资源",
+      "api": "https://hhzyapi.com/api.php/provide/vod"
     },
     {
       "name": "巨量资源",
