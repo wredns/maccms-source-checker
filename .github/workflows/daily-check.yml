@@ -27,7 +27,8 @@ jobs:
         run: node sources/checker.mjs --full --timeout 12000
 
       - name: Prune history older than 30 days
-        run: find output/history -type f -name '*.json' -mtime +30 -delete
+        # 注意：checkout 后所有文件 mtime 都是「当前时间」，find -mtime +30 永远匹配 0 个 → 改按文件名日期判断
+        run: node -e "const fs=require('fs'),p='output/history',cut=Date.now()-30*864e5;for(const f of fs.readdirSync(p)){const m=/^(\d{4}-\d{2}-\d{2})\.json$/.exec(f);if(m&&new Date(m[1]+'T00:00:00Z').getTime()<cut)fs.unlinkSync(p+'/'+f)}"
 
       - name: Commit outputs
         run: |

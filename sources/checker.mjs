@@ -765,8 +765,11 @@ function buildOutputs(results, liveResults = [], curated = null) {
 
   // 直播 lives：精选（curated）置顶，其余非 curateOnly 的可用源随后
   const lives = [];
-  if (curated && curated.text && curated.count >= CURATED_MIN_CHANNELS) {
-    lives.push({ name: `精选直播（${curated.count}台）`, type: 0, url: CURATED_LIVE_URL });
+  const curatedOk = curated && curated.text && curated.count >= CURATED_MIN_CHANNELS;
+  // 当天频道不足（curated.text null）但仓库里还有旧 live_curated.m3u → 继续保留该条目，不断链
+  const curatedPrev = curated && !curated.text && fs.existsSync(path.join(OUTPUT_DIR, 'live_curated.m3u'));
+  if (curatedOk || curatedPrev) {
+    lives.push({ name: curatedOk ? `精选直播（${curated.count}台）` : '精选直播', type: 0, url: CURATED_LIVE_URL });
   }
   for (const r of liveOk) {
     if (r.curateOnly) continue;
@@ -865,7 +868,8 @@ function buildOutputs(results, liveResults = [], curated = null) {
       liveOk: liveOk.length,
     },
     results,
-    liveResults,
+    // channelList（上千条频道）只用于当天合成精选 m3u，不写进 checked_sources.json / history（否则每天 +1.5MB）
+    liveResults: liveResults.map(({ channelList, ...rest }) => rest),
   };
 
   // 两级信号（合并 cms-source-health）：接口死 ≠ 流被海外CDN拦
