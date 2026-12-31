@@ -200,6 +200,9 @@ async function validateSource(src) {
 
   // 1) 连通 + 列表
   const list1 = await tryJson(`${api}?ac=list`);
+  // fork 修复: list1 失败重试 list2 后, 必须用实际成功的那个结果做校验
+  // (上游 bug: 重试成功仍读 list1.data → undefined.list 抛 TypeError)
+  let listData = list1.data;
   if (list1.fail) {
     // 部分源路径大小写/写法差异，再原样试一次
     const list2 = await tryJson(`${src.api}?ac=list`);
@@ -208,14 +211,12 @@ async function validateSource(src) {
       result.reason = `列表接口失败(${list1.fail})`;
       return result;
     }
+    listData = list2.data;
   }
-  if (!result.reason) {
-    const listData = list1.data;
-    if (!Array.isArray(listData.list)) {
-      result.status = 'invalid';
-      result.reason = '返回缺少 list 字段';
-      return result;
-    }
+  if (!Array.isArray(listData.list)) {
+    result.status = 'invalid';
+    result.reason = '返回缺少 list 字段';
+    return result;
   }
 
   // 2) 关键词搜索
@@ -264,25 +265,72 @@ async function validateSource(src) {
     return result;
   }
 
-  // 4)（--full）播放流抽查：取第一个 m3u8 验证返回内容
+  // 4)（--full）播放流抽查：合并 greatyingzi/cms-source-health 的两级判定
+  //    L1 播放列表可读（#EXTM3U，master 跳 1 层变体）
+  //    L2 首分片可取（GET Range，>1KB 且非 HTML —— 排除软404/质询页）
+  //    注意：本检查跑在 GitHub 海外出口，部分国内 CDN 只拦机房 IP：
+  //      L1 失败 → 'fail'（源大概率真死）
+  //      L1 过 L2 败 → 'stream_blocked'（弱信号，只降权不判死，写入 streams-blocked.txt）
   if (FULL_MODE) {
     const m3u8Match = playUrl.match(/https?:\/\/[^\s#$]+\.m3u8/i);
     if (m3u8Match) {
-      try {
-        const { ok, status, text } = await fetchWithTimeout(m3u8Match[0], { timeout: REQ_TIMEOUT });
-        if (ok && text.includes('#EXTM3U')) {
-          result.playCheck = 'ok';
-        } else {
-          result.playCheck = `fail(HTTP ${status})`;
-        }
-      } catch (e) {
-        result.playCheck = `fail(${e.name === 'AbortError' ? '超时' : e.cause?.code || e.message})`;
-      }
+      const probe = await probeM3u8(m3u8Match[0]);
+      result.playCheck = probe;
     } else {
       result.playCheck = 'no-m3u8(mp4)';
     }
   }
   return result;
+}
+
+// 抽查一条 m3u8 可播性，返回 'ok' / 'stream_blocked' / 'fail(<原因>)'
+async function probeM3u8(url) {
+  // L1: 播放列表（master playlist 再跟 1 层 variant）
+  let list;
+  try {
+    list = await fetchWithTimeout(url, { timeout: REQ_TIMEOUT });
+  } catch (e) {
+    return `fail(${e.name === 'AbortError' ? '超时' : e.cause?.code || e.message})`;
+  }
+  if (!list.ok || !list.text.includes('#EXTM3U')) return `fail(HTTP ${list.status})`;
+
+  let playlistUrl = url;
+  let playlistText = list.text;
+  if (playlistText.includes('#EXT-X-STREAM-INF')) {
+    const variant = playlistText.split(/\r?\n/).map(l => l.trim())
+      .find(l => l && !l.startsWith('#'));
+    if (!variant) return 'fail(master无变体)';
+    playlistUrl = new URL(variant, url).href;
+    try {
+      list = await fetchWithTimeout(playlistUrl, { timeout: REQ_TIMEOUT });
+    } catch (e) {
+      return `fail(variant ${e.name === 'AbortError' ? '超时' : '异常'})`;
+    }
+    if (!list.ok || !list.text.includes('#EXTM3U')) return `fail(variant HTTP ${list.status})`;
+    playlistText = list.text;
+  }
+
+  // L2: 首个分片（相对路径基准是 variant/最终 playlist URL）
+  const seg = playlistText.split(/\r?\n/).map(l => l.trim())
+    .find(l => l && !l.startsWith('#'));
+  if (!seg) return 'ok'; // 无分片行的极短列表，不因此判死
+  const segUrl = new URL(seg, playlistUrl).href;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REQ_TIMEOUT);
+    const res = await fetch(segUrl, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'okhttp/4.9.3', Range: 'bytes=0-16383' },
+      redirect: 'follow',
+    });
+    const buf = Buffer.from(await res.arrayBuffer());
+    clearTimeout(timer);
+    const looksHtml = buf.slice(0, 512).toString('utf8').trimStart().startsWith('<');
+    if (res.status >= 400 || looksHtml || buf.length < 1024) return 'stream_blocked';
+    return 'ok';
+  } catch (e) {
+    return 'stream_blocked';
+  }
 }
 
 async function runPool(tasks, limit) {
@@ -519,12 +567,20 @@ function buildOutputs(results, liveResults = []) {
       noPlayUrl: results.filter(r => r.status === 'no_play_url').length,
       invalid: results.filter(r => r.status === 'invalid').length,
       unreachable: results.filter(r => r.status === 'unreachable').length,
+      streamBlocked: results.filter(r => r.playCheck === 'stream_blocked').length,
       liveTotal: liveResults.length,
       liveOk: liveOk.length,
     },
     results,
     liveResults,
   };
+
+  // 两级信号（合并 cms-source-health）：接口死 ≠ 流被海外CDN拦
+  //   dead            = 接口不可用 → 强信号，可剔除
+  //   streams-blocked = 接口通但首分片在海外出口失败 → 弱信号，国内可能正常，只降权
+  machine.streamsBlocked = results
+    .filter(r => r.status === 'ok' && r.playCheck === 'stream_blocked')
+    .map(r => r.api);
 
   return { tvbox, libretvApis, customerSiteJs, report, machine };
 }
@@ -537,6 +593,10 @@ function writeOutputs(out) {
   fs.writeFileSync(path.join(OUTPUT_DIR, 'libretv_customer_site.js'), out.customerSiteJs);
   fs.writeFileSync(path.join(OUTPUT_DIR, 'report.md'), out.report);
   fs.writeFileSync(path.join(OUTPUT_DIR, 'checked_sources.json'), JSON.stringify(out.machine, null, 2));
+  if (Array.isArray(out.machine.streamsBlocked)) {
+    fs.writeFileSync(path.join(OUTPUT_DIR, 'streams-blocked.txt'),
+      out.machine.streamsBlocked.join('\n') + (out.machine.streamsBlocked.length ? '\n' : ''));
+  }
   const dateStamp = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(path.join(HISTORY_DIR, `${dateStamp}.json`), JSON.stringify(out.machine, null, 2));
 }
