@@ -428,8 +428,21 @@ async function verifyLive(up) {
   const target = accelerate(up.url);
   const started = Date.now();
   try {
-    const res = await fetchWithTimeout(target, { timeout: 30000 });
-    if (!res.ok) return { name: up.name, rawUrl: up.url, status: 'unreachable', fail: `HTTP ${res.status}` };
+    let res = null;
+    try {
+      res = await fetchWithTimeout(target, { timeout: 30000 });
+    } catch (e) {
+      if (target === up.url) throw e;
+    }
+    // GitHub Actions 等海外出口访问国内加速前缀(ghfast.top)常 fetch failed
+    // → 回退直连原地址再试一次；输出里仍写加速地址（国内电视端用）
+    if ((!res || !res.ok) && target !== up.url) {
+      try {
+        const direct = await fetchWithTimeout(up.url, { timeout: 30000 });
+        if (direct.ok) res = direct;
+      } catch {}
+    }
+    if (!res || !res.ok) return { name: up.name, rawUrl: up.url, status: 'unreachable', fail: res ? `HTTP ${res.status}` : 'fetch failed' };
     const kind = up.kind || guessLiveKind(up.url);
     const list = parseLiveList(res.text, kind);
     if (list.channels.length < LIVE_MIN_HTTP_CHANNELS) {
